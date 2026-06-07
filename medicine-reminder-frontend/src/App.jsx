@@ -186,6 +186,24 @@ function AddForm({ onAdd, onClose }) {
 }
 
 export default function App() {
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [showInstall, setShowInstall] = useState(false);
+
+  useEffect(() => {
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+      setShowInstall(true);
+    });
+  }, []);
+
+  async function handleInstall() {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === "accepted") setShowInstall(false);
+    setInstallPrompt(null);
+  }
   const [reminders, setReminders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -236,6 +254,22 @@ export default function App() {
           <div className="header-pill">{active.length} active</div>
         </div>
       </header>
+
+      {showInstall && (
+        <div className="install-banner">
+          <div className="install-left">
+            <span className="install-icon">💊</span>
+            <div>
+              <p className="install-title">Add to Home Screen</p>
+              <p className="install-sub">Get quick access from your phone</p>
+            </div>
+          </div>
+          <div className="install-actions">
+            <button className="install-dismiss" onClick={() => setShowInstall(false)}>✕</button>
+            <button className="install-btn" onClick={handleInstall}>Install</button>
+          </div>
+        </div>
+      )}
 
       <main className="main">
         {loading ? (

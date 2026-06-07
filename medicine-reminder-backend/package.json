@@ -1,0 +1,27 @@
+{
+  "name": "medicine-reminder-backend",
+  "version": "1.0.0",
+  "description": "Medicine reminder Discord bot backend",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "discord.js": "^14.14.1",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.3",
+    "node-cron": "^3.0.3",
+    "@discordjs/voice": "^0.18.0",
+    "opusscript": "^0.1.0",
+    "ffmpeg-static": "^5.2.0",
+    "gtts": "^0.2.1",
+    "pg": "^8.11.3",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

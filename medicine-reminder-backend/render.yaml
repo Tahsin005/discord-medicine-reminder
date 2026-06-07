@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: medicine-reminder
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: CHANNEL
+        sync: false
+      - key: PORT
+        value: 3000
+    disk:
+      name: data
+      mountPath: /app/data
+      sizeGB: 1

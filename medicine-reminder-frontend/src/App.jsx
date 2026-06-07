@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getReminders, createReminder, toggleReminder, deleteReminder } from "./api";
 import { localTimeToUTC, localDateTimeToUTC, utcTimeToLocal, formatNextTrigger } from "./utils";
 import "./index.css";
@@ -186,23 +186,38 @@ function AddForm({ onAdd, onClose }) {
 }
 
 export default function App() {
-  const [installPrompt, setInstallPrompt] = useState(null);
+  const installPromptRef = useRef(null);
   const [showInstall, setShowInstall] = useState(false);
 
   useEffect(() => {
-    window.addEventListener("beforeinstallprompt", (e) => {
+    // Don't show the install banner if already running as an installed PWA
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches ||
+      window.navigator.standalone === true;
+    if (isStandalone) return;
+
+    function handleBeforeInstallPrompt(e) {
       e.preventDefault();
-      setInstallPrompt(e);
+      installPromptRef.current = e;
       setShowInstall(true);
-    });
+    }
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    };
   }, []);
 
   async function handleInstall() {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    const { outcome } = await installPrompt.userChoice;
-    if (outcome === "accepted") setShowInstall(false);
-    setInstallPrompt(null);
+    const prompt = installPromptRef.current;
+    if (!prompt) return;
+    await prompt.prompt();
+    const { outcome } = await prompt.userChoice;
+    if (outcome === "accepted") {
+      setShowInstall(false);
+      installPromptRef.current = null;
+    }
   }
   const [reminders, setReminders] = useState([]);
   const [loading, setLoading] = useState(true);
